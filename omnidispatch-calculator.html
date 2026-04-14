@@ -45,7 +45,6 @@
     padding: 0 20px 72px;
   }
 
-  /* ─── HEADER ─── */
   .header {
     padding: 32px 0 28px;
     border-bottom: 1px solid var(--line);
@@ -116,7 +115,6 @@
     max-width: 620px;
   }
 
-  /* ─── CARD ─── */
   .card {
     background: #ffffff;
     border: 1px solid var(--line);
@@ -171,7 +169,6 @@
     gap: 20px;
   }
 
-  /* ─── INPUT ROWS ─── */
   .inp-row { display: flex; flex-direction: column; gap: 8px; }
 
   .lbl-row {
@@ -220,7 +217,19 @@
     line-height: 1.5;
   }
 
-  /* ─── SLIDER ─── */
+  .mini-badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-size: 11px;
+    color: #92400e;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 999px;
+    padding: 5px 10px;
+    line-height: 1.35;
+  }
+
   input[type="range"] {
     -webkit-appearance: none;
     width: 100%;
@@ -266,7 +275,6 @@
     font-weight: 500;
   }
 
-  /* ─── DOLLAR INPUT ─── */
   .dollar-wrap { position: relative; display: flex; align-items: center; }
 
   .dollar-sign {
@@ -303,17 +311,15 @@
     box-shadow: 0 0 0 3px rgba(148,224,3,0.18);
   }
 
-  /* ─── SEPARATOR ─── */
   .sep {
     height: 1px;
     background: var(--line);
     margin: 2px 0;
   }
 
-  /* ─── RESULTS ─── */
   .breakdown-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
@@ -393,7 +399,6 @@
     line-height: 1.55;
   }
 
-  /* ─── ANNUAL SHOCK ─── */
   .shock-card {
     background: #f8fafc;
     border: 1px solid var(--line);
@@ -507,7 +512,6 @@
     color: #0f172a;
   }
 
-  /* ─── CTA ─── */
   .cta-card {
     background: #ffffff;
     border: 1px solid var(--line);
@@ -566,7 +570,6 @@
 
   .cta-sub strong { color: #0f172a; font-weight: 700; }
 
-  /* ─── FOOTER ─── */
   .footer {
     text-align: center;
     padding-top: 12px;
@@ -615,26 +618,15 @@
 <body>
 <div class="page-wrap">
 
-  <!-- ── HEADER ── -->
   <header class="header">
     <div class="logo-row">
       <img src="logomni.svg" alt="OmniDispatch" class="brand-logo" />
-      <div class="logo-mark">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" fill="white"/>
-          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" fill="white" opacity="0.65"/>
-          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" fill="white" opacity="0.65"/>
-          <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" fill="white"/>
-        </svg>
-      </div>
-      <div class="logo-name">Omni<span>Dispatch</span></div>
     </div>
     <div class="badge"><div class="badge-dot"></div>Revenue gap calculator</div>
     <div class="headline">See how much paper tickets and manual rework are costing your operation.</div>
-    <p class="subline">Estimate missed revenue from lost tickets, billing delays, and admin cleanup so you can see the real cost of disconnected field-to-finance workflows.</p>
+    <p class="subline">Estimate missed revenue from lost tickets, wait time, billing delays, and admin cleanup so you can see the real cost of disconnected field-to-finance workflows.</p>
   </header>
 
-  <!-- ── SECTION 1: FLEET & VOLUME ── -->
   <div class="card">
     <div class="card-head">
       <div class="card-icon icon-blue">
@@ -691,7 +683,6 @@
     </div>
   </div>
 
-  <!-- ── SECTION 2: PAPER & ERROR COSTS ── -->
   <div class="card">
     <div class="card-head">
       <div class="card-icon icon-orange">
@@ -720,15 +711,39 @@
 
       <div class="inp-row">
         <div class="lbl-row">
-          <label class="inp-label" for="lost-pct">Driver Forgetfulness Rate — tickets lost, left in the truck, or destroyed in the field</label>
-          <div class="val-badge" id="lost-disp">2%</div>
+          <label class="inp-label" for="lost-pct">Ticket loss / error rate</label>
+          <div class="val-badge" id="lost-disp">3%</div>
         </div>
-        <input type="range" id="lost-pct" min="0" max="10" value="2" step="0.5" />
+        <input type="range" id="lost-pct" min="1" max="10" value="3" step="0.5" />
         <div class="slider-limits">
-          <span class="limit-lbl">0%</span>
+          <span class="limit-lbl">1%</span>
           <span class="limit-lbl">10%</span>
         </div>
-        <p class="inp-note">Each lost ticket represents work completed in the field that may never make it cleanly to billing.</p>
+        <div class="mini-badge">Industry avg: 3–5% lost, stained, or disputed tickets</div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <div class="lbl-row">
+          <label class="inp-label" for="wait-hours">Unbilled wait / demurrage per truck per week</label>
+          <div class="val-badge" id="wait-disp">2 hrs</div>
+        </div>
+        <input type="range" id="wait-hours" min="0" max="10" value="2" step="0.5" />
+        <div class="slider-limits">
+          <span class="limit-lbl">0 hrs</span>
+          <span class="limit-lbl">10 hrs</span>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <label class="inp-label" for="wait-rate">Hourly rate for wait time</label>
+        <div class="dollar-wrap">
+          <span class="dollar-sign">$</span>
+          <input type="number" id="wait-rate" value="80" min="0" step="1" />
+        </div>
       </div>
 
       <div class="sep"></div>
@@ -762,7 +777,6 @@
     </div>
   </div>
 
-  <!-- ── RESULTS ── -->
   <div class="card">
     <div class="card-head">
       <div class="card-icon icon-red">
@@ -781,6 +795,10 @@
           <div class="chip">
             <span class="chip-lbl">Lost Tickets</span>
             <span class="chip-val" id="chip-lost">—</span>
+          </div>
+          <div class="chip">
+            <span class="chip-lbl">Wait Time</span>
+            <span class="chip-val" id="chip-wait">—</span>
           </div>
           <div class="chip">
             <span class="chip-lbl">Error Admin</span>
@@ -812,13 +830,12 @@
             <circle cx="8" cy="11.5" r="0.8" fill="#f97316"/>
           </svg>
         </div>
-        <p class="warn-text">When field documentation is late or incomplete, the cost usually shows up in billing delays, cleanup time, and missed collections rather than in one obvious line item.</p>
+        <p class="warn-text">When field documentation is late or incomplete, the cost usually shows up in lost tickets, unbilled wait time, billing delays, cleanup time, and missed collections rather than in one obvious line item.</p>
       </div>
 
     </div>
   </div>
 
-  <!-- ── ANNUAL SHOCK BOX ── -->
   <div class="shock-card">
     <div class="shock-head">
       <div class="shock-head-icon">
@@ -840,7 +857,6 @@
     </div>
   </div>
 
-  <!-- ── CTA ── -->
   <div class="cta-card">
     <p class="cta-pre">See how OmniDispatch helps eliminate paperwork and speed up billing.</p>
     <a href="https://omnidispatch.com" target="_blank" class="cta-btn">
@@ -851,7 +867,6 @@
     </p>
   </div>
 
-  <!-- ── FOOTER ── -->
   <div class="footer">
     <p>© 2025 OmniDispatch &nbsp;·&nbsp; <a href="https://omnidispatch.com" target="_blank">omnidispatch.com</a></p>
     <p>Estimates based on user-provided inputs. Actual losses may vary by operation.</p>
@@ -867,13 +882,14 @@
     trucks:    get('trucks'),
     loads:     get('loads'),
     lostPct:   get('lost-pct'),
+    waitHours: get('wait-hours'),
+    waitRate:  get('wait-rate'),
     errorPct:  get('error-pct'),
     revTicket: get('rev-ticket'),
     paperCost: get('paper-cost'),
     adminCost: get('admin-cost'),
   };
 
-  // Format helpers
   function fmtLarge(n) {
     if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
     return '$' + Math.round(n).toLocaleString();
@@ -886,7 +902,6 @@
     return '$' + Math.round(n).toLocaleString();
   }
 
-  // Set slider track fill (orange left, dark right)
   function fillSlider(el) {
     const min = parseFloat(el.min);
     const max = parseFloat(el.max);
@@ -896,72 +911,63 @@
   }
 
   function recalc() {
-    const trucks    = parseInt(els.trucks.value)    || 0;
-    const loads     = parseInt(els.loads.value)     || 0;
+    const trucks    = parseInt(els.trucks.value) || 0;
+    const loads     = parseInt(els.loads.value) || 0;
     const lostPct   = parseFloat(els.lostPct.value) / 100;
+    const waitHours = parseFloat(els.waitHours.value) || 0;
+    const waitRate  = parseFloat(els.waitRate.value) || 0;
     const errorPct  = parseFloat(els.errorPct.value) / 100;
     const revTicket = parseFloat(els.revTicket.value) || 0;
     const paperMo   = parseFloat(els.paperCost.value) || 0;
     const adminCost = parseFloat(els.adminCost.value) || 0;
 
-    // Working days: 22/month, 5/week, 260/year
     const ticketsPerDay = trucks * loads;
+    const ticketsPerWeek = ticketsPerDay * 5;
     const ticketsPerMonth = ticketsPerDay * 22;
 
-    // Monthly lost-ticket revenue (gone — can't be recovered)
     const lostTicketRevMo = ticketsPerMonth * lostPct * revTicket;
+    const waitLossWeekly = trucks * waitHours * waitRate;
+    const waitLossMo = waitLossWeekly * 4.33;
+    const errorTicketsMo = ticketsPerMonth * errorPct;
+    const adminErrorMo = errorTicketsMo * adminCost;
 
-    // Monthly admin cost from inaccurate tickets
-    const errorTicketsMo  = ticketsPerMonth * errorPct;
-    const adminErrorMo    = errorTicketsMo * adminCost;
-
-    // Monthly total bleed
-    const monthlyLoss = lostTicketRevMo + adminErrorMo + paperMo;
-
-    // Weekly (÷ 4.33)
+    const monthlyLoss = lostTicketRevMo + waitLossMo + adminErrorMo + paperMo;
     const weeklyLoss = monthlyLoss / 4.33;
-
-    // Annual
     const annualLoss = monthlyLoss * 12;
-
-    // Per working day (260 days)
     const perDayLoss = annualLoss / 260;
 
-    // ── Update displays ──
     get('trucks-disp').textContent = els.trucks.value;
-    get('loads-disp').textContent  = els.loads.value;
-    get('lost-disp').textContent   = parseFloat(els.lostPct.value) + '%';
-    get('error-disp').textContent  = parseFloat(els.errorPct.value) + '%';
+    get('loads-disp').textContent = els.loads.value;
+    get('lost-disp').textContent = parseFloat(els.lostPct.value) + '%';
+    get('wait-disp').textContent = parseFloat(els.waitHours.value) + ' hrs';
+    get('error-disp').textContent = parseFloat(els.errorPct.value) + '%';
 
-    get('chip-lost').textContent  = fmtChip(lostTicketRevMo);
+    get('chip-lost').textContent = fmtChip(lostTicketRevMo);
+    get('chip-wait').textContent = fmtChip(waitLossMo);
     get('chip-admin').textContent = fmtChip(adminErrorMo);
     get('chip-paper').textContent = fmtChip(paperMo);
 
-    get('weekly-out').textContent  = fmtLarge(weeklyLoss);
+    get('weekly-out').textContent = fmtLarge(weeklyLoss);
     get('monthly-out').textContent = fmtLarge(monthlyLoss);
-    get('perday-out').textContent  = fmtLarge(perDayLoss);
+    get('perday-out').textContent = fmtLarge(perDayLoss);
 
-    // Annual with flash animation
     const annEl = get('annual-out');
     annEl.textContent = fmtLarge(annualLoss);
     annEl.classList.remove('flash');
-    void annEl.offsetWidth; // force reflow
+    void annEl.offsetWidth;
     annEl.classList.add('flash');
   }
 
-  // ── Bind sliders ──
-  ['trucks', 'loads', 'lostPct', 'errorPct'].forEach(key => {
+  ['trucks', 'loads', 'lostPct', 'waitHours', 'errorPct'].forEach(key => {
     const el = els[key];
     fillSlider(el);
     el.addEventListener('input', () => { fillSlider(el); recalc(); });
   });
 
-  // ── Bind number inputs ──
-  ['revTicket', 'paperCost', 'adminCost'].forEach(key => {
+  ['revTicket', 'paperCost', 'adminCost', 'waitRate'].forEach(key => {
     els[key].addEventListener('input', recalc);
   });
 
-  // Initial run
   recalc();
 })();
 </script>
