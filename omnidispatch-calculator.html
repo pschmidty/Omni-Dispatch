@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Lost Revenue Calculator | OmniDispatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-950: #050e1d;
+    --navy-900: #091629;
+    --navy-800: #0e2040;
+    --navy-700: #163155;
+    --navy-600: #1e3f6e;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-300: #cbd5e1;
+    --white: #ffffff;
+    --orange: #f97316;
+    --green-accent: #22c55e;
+    --green-bright: #4ade80;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background-color: var(--navy-950);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 90% 45% at 50% -5%, rgba(30,63,110,0.38) 0%, transparent 60%),
+      linear-gradient(rgba(30,63,110,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,63,110,0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 44px 44px, 44px 44px;
+  }
+
+  .page-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 16px 72px;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    padding: 28px 0 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 22px;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: var(--orange);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .logo-name span { color: var(--orange); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(249,115,22,0.1);
+    border: 1px solid rgba(249,115,22,0.28);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.28;} }
+
+  .headline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 8.5vw, 42px);
+    line-height: 1.0;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+  }
+
+  .headline em { font-style: normal; color: var(--orange); }
+
+  .subline {
+    font-size: 13px;
+    color: var(--slate-400);
+    line-height: 1.55;
+    max-width: 400px;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--navy-900);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.025);
+    border-bottom: 1px solid rgba(255,255,255,0.055);
+  }
+
+  .card-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-blue   { background: rgba(26,80,155,0.45); }
+  .icon-orange { background: rgba(249,115,22,0.18); }
+  .icon-red    { background: rgba(239,68,68,0.14); }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate-300);
+    flex: 1;
+  }
+
+  .card-step {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--slate-500);
+    letter-spacing: 0.06em;
+  }
+
+  .card-body {
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ─── INPUT ROWS ─── */
+  .inp-row { display: flex; flex-direction: column; gap: 8px; }
+
+  .lbl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .inp-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--slate-300);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .val-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--white);
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 2px 10px;
+    min-width: 68px;
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .inp-note {
+    font-size: 11px;
+    color: var(--slate-500);
+    line-height: 1.45;
+  }
+
+  .inp-note-warn {
+    font-size: 11px;
+    color: #fbbf24;
+    background: rgba(251,191,36,0.07);
+    border: 1px solid rgba(251,191,36,0.18);
+    border-radius: 5px;
+    padding: 6px 9px;
+    line-height: 1.45;
+  }
+
+  /* ─── SLIDER ─── */
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 3px solid var(--navy-900);
+    box-shadow: 0 0 0 2px rgba(249,115,22,0.32);
+    cursor: grab;
+    transition: box-shadow 0.15s;
+  }
+
+  input[type="range"]:active::-webkit-slider-thumb {
+    cursor: grabbing;
+    box-shadow: 0 0 0 7px rgba(249,115,22,0.18);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 3px solid var(--navy-900);
+  }
+
+  .slider-limits {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -2px;
+  }
+
+  .limit-lbl {
+    font-size: 10px;
+    color: var(--slate-500);
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  /* ─── DOLLAR INPUT ─── */
+  .dollar-wrap { position: relative; display: flex; align-items: center; }
+
+  .dollar-sign {
+    position: absolute;
+    left: 13px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--slate-400);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 9px;
+    padding: 12px 14px 12px 30px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
+  }
+
+  /* ─── SEPARATOR ─── */
+  .sep {
+    height: 1px;
+    background: rgba(255,255,255,0.05);
+    margin: 2px 0;
+  }
+
+  /* ─── RESULTS ─── */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .chip {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chip-lbl {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .chip-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--slate-300);
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 9px;
+  }
+
+  .result-lbl {
+    font-size: 13px;
+    color: var(--slate-400);
+    font-weight: 500;
+  }
+
+  .result-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .warn-box {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: rgba(239,68,68,0.07);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+
+  .warn-icon {
+    width: 20px; height: 20px;
+    background: rgba(239,68,68,0.15);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .warn-text {
+    font-size: 11px;
+    color: #fca5a5;
+    line-height: 1.5;
+  }
+
+  /* ─── ANNUAL SHOCK ─── */
+  .shock-card {
+    background: linear-gradient(150deg, #071a08 0%, #050f06 100%);
+    border: 2px solid rgba(34,197,94,0.32);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .shock-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 55% at 50% -5%, rgba(34,197,94,0.09) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .shock-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid rgba(34,197,94,0.12);
+    position: relative;
+  }
+
+  .shock-head-icon {
+    width: 28px; height: 28px;
+    background: rgba(34,197,94,0.14);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .shock-head-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4ade80;
+    flex: 1;
+  }
+
+  .shock-body {
+    padding: 20px 18px 24px;
+    position: relative;
+    text-align: center;
+  }
+
+  .shock-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(74,222,128,0.55);
+    margin-bottom: 6px;
+  }
+
+  .shock-amount {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(58px, 17vw, 88px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--green-bright);
+    transition: color 0.2s ease;
+  }
+
+  @keyframes flash-num {
+    0%   { opacity: 0.4; transform: scale(0.97); }
+    60%  { opacity: 1;   transform: scale(1.015); }
+    100% { opacity: 1;   transform: scale(1); }
+  }
+
+  .shock-amount.flash {
+    animation: flash-num 0.35s ease forwards;
+  }
+
+  .shock-sublabel {
+    font-size: 12px;
+    color: rgba(74,222,128,0.45);
+    margin-top: 8px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .shock-per-day {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.18);
+    border-radius: 6px;
+    padding: 6px 14px;
+  }
+
+  .per-day-lbl {
+    font-size: 11px;
+    color: rgba(74,222,128,0.6);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .per-day-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green-bright);
+  }
+
+  /* ─── CTA ─── */
+  .cta-card {
+    background: var(--navy-900);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 22px 18px 20px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .cta-pre {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 14px;
+  }
+
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: var(--orange);
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 17px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    margin-bottom: 14px;
+    line-height: 1.2;
+    box-shadow: 0 4px 26px rgba(249,115,22,0.32);
+  }
+
+  .cta-btn:hover {
+    background: #ea6c0a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 30px rgba(249,115,22,0.4);
+  }
+
+  .cta-btn:active { transform: translateY(0); }
+
+  .cta-sub {
+    font-size: 12px;
+    color: var(--slate-500);
+    line-height: 1.65;
+  }
+
+  .cta-sub strong { color: var(--slate-400); font-weight: 600; }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    text-align: center;
+    padding-top: 12px;
+    font-size: 11px;
+    color: var(--slate-500);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.8;
+  }
+
+  .footer a { color: var(--slate-400); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- ── HEADER ── -->
+  <header class="header">
+    <div class="logo-row">
+      <div class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" fill="white"/>
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" fill="white" opacity="0.65"/>
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" fill="white" opacity="0.65"/>
+          <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" fill="white"/>
+        </svg>
+      </div>
+      <div class="logo-name">Omni<span>Dispatch</span></div>
+    </div>
+    <div class="badge"><div class="badge-dot"></div>Operational Diagnostic — Field Tool</div>
+    <div class="headline">How Much Revenue<br>Is Paper <em>Costing You?</em></div>
+    <p class="subline">Move the sliders to match your operation. Your real annual losses appear instantly — and most operators are floored by what they see.</p>
+  </header>
+
+  <!-- ── SECTION 1: FLEET & VOLUME ── -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon icon-blue">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+          <rect x="1" y="10" width="18" height="8" rx="2" stroke="#93c5fd" stroke-width="1.5"/>
+          <rect x="1" y="3" width="11" height="7" rx="1.5" stroke="#93c5fd" stroke-width="1.5"/>
+          <circle cx="5" cy="18" r="2" fill="#93c5fd"/>
+          <circle cx="15" cy="18" r="2" fill="#93c5fd"/>
+        </svg>
+      </div>
+      <span class="card-title">Fleet Size &amp; Daily Volume</span>
+      <span class="card-step">01 / 02</span>
+    </div>
+    <div class="card-body">
+
+      <div class="inp-row">
+        <div class="lbl-row">
+          <label class="inp-label" for="trucks">Number of Active Trucks</label>
+          <div class="val-badge" id="trucks-disp">5</div>
+        </div>
+        <input type="range" id="trucks" min="1" max="20" value="5" step="1" />
+        <div class="slider-limits">
+          <span class="limit-lbl">1 truck</span>
+          <span class="limit-lbl">20 trucks</span>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <div class="lbl-row">
+          <label class="inp-label" for="loads">Avg. Loads per Truck per Day</label>
+          <div class="val-badge" id="loads-disp">4</div>
+        </div>
+        <input type="range" id="loads" min="1" max="15" value="4" step="1" />
+        <div class="slider-limits">
+          <span class="limit-lbl">1 load</span>
+          <span class="limit-lbl">15 loads</span>
+        </div>
+        <p class="inp-note">Fresh water, production, flowback, or saltwater disposal hauls.</p>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <label class="inp-label" for="rev-ticket">Avg. Revenue per Ticket / Load</label>
+        <div class="dollar-wrap">
+          <span class="dollar-sign">$</span>
+          <input type="number" id="rev-ticket" value="350" min="0" step="1" />
+        </div>
+        <p class="inp-note">Typical range for SMB water haulers: $200 – $600 per load depending on distance and commodity.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: PAPER & ERROR COSTS ── -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon icon-orange">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+          <path d="M5 2h8l4 4v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M13 2v4h4" stroke="#fb923c" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="7" y1="10" x2="13" y2="10" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="7" y1="13" x2="11" y2="13" stroke="#fb923c" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="card-title">The Cost of Paper &amp; Human Error</span>
+      <span class="card-step">02 / 02</span>
+    </div>
+    <div class="card-body">
+
+      <div class="inp-row">
+        <label class="inp-label" for="paper-cost">Monthly Spend on Paper Ticket Books</label>
+        <div class="dollar-wrap">
+          <span class="dollar-sign">$</span>
+          <input type="number" id="paper-cost" value="150" min="0" step="1" />
+        </div>
+        <p class="inp-note">Duplicate carbon books, specialty forms, binders, ink, and filing storage.</p>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <div class="lbl-row">
+          <label class="inp-label" for="lost-pct">Driver Forgetfulness Rate — tickets lost, left in the truck, or destroyed in the field</label>
+          <div class="val-badge" id="lost-disp">2%</div>
+        </div>
+        <input type="range" id="lost-pct" min="0" max="10" value="2" step="0.5" />
+        <div class="slider-limits">
+          <span class="limit-lbl">0%</span>
+          <span class="limit-lbl">10%</span>
+        </div>
+        <p class="inp-note">Industry average is 2–4%. Each lost ticket = a load you can never invoice.</p>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <div class="lbl-row">
+          <label class="inp-label" for="error-pct">Ticket Inaccuracy Rate — wrong barrel counts, missing signatures, illegible handwriting</label>
+          <div class="val-badge" id="error-disp">5%</div>
+        </div>
+        <input type="range" id="error-pct" min="0" max="20" value="5" step="0.5" />
+        <div class="slider-limits">
+          <span class="limit-lbl">0%</span>
+          <span class="limit-lbl">20%</span>
+        </div>
+        <div class="inp-note-warn">
+          ⚠&nbsp; Every bad ticket costs you in two ways: unbilled admin hours to fix it, and delayed cash flow while operators hold payment on disputed loads. Operators routinely short-pay or deny claims on incomplete documentation.
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="inp-row">
+        <label class="inp-label" for="admin-cost">Admin Cost to Fix Each Inaccurate Ticket — hunting drivers, calling operators, correcting invoices</label>
+        <div class="dollar-wrap">
+          <span class="dollar-sign">$</span>
+          <input type="number" id="admin-cost" value="25" min="0" step="1" />
+        </div>
+        <p class="inp-note">Conservative estimate: 20–30 min of dispatcher or billing staff time per dispute at $50/hr fully-loaded.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon icon-red">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+          <polyline points="2,14 7,8 11,11 18,3" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="14,3 18,3 18,7" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="card-title">Your Revenue Bleed — Live Estimate</span>
+    </div>
+    <div class="card-body">
+
+      <div>
+        <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--slate-500);font-family:'Barlow Condensed',sans-serif;font-weight:700;margin-bottom:8px;">Monthly Loss by Category</p>
+        <div class="breakdown-grid">
+          <div class="chip">
+            <span class="chip-lbl">Lost Tickets</span>
+            <span class="chip-val" id="chip-lost">—</span>
+          </div>
+          <div class="chip">
+            <span class="chip-lbl">Error Admin</span>
+            <span class="chip-val" id="chip-admin">—</span>
+          </div>
+          <div class="chip">
+            <span class="chip-lbl">Paper Cost</span>
+            <span class="chip-val" id="chip-paper">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="result-row">
+          <span class="result-lbl">Weekly Lost Revenue</span>
+          <span class="result-val" id="weekly-out">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-lbl">Monthly Lost Revenue</span>
+          <span class="result-val" id="monthly-out">—</span>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <div class="warn-icon">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="#f87171" stroke-width="1.4" stroke-linejoin="round"/>
+            <line x1="8" y1="6" x2="8" y2="9.5" stroke="#f87171" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="8" cy="11.5" r="0.8" fill="#f87171"/>
+          </svg>
+        </div>
+        <p class="warn-text">These losses compound silently every month. Most operators don't discover short payments until invoices are already 45–60 days past due — when the window to dispute is closing fast.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── ANNUAL SHOCK BOX ── -->
+  <div class="shock-card">
+    <div class="shock-head">
+      <div class="shock-head-icon">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+          <path d="M10 1L12.5 7.5H19L13.5 11.5L15.5 18L10 14L4.5 18L6.5 11.5L1 7.5H7.5L10 1Z" stroke="#4ade80" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="shock-head-title">Estimated Annual Revenue Leaving Your Operation</span>
+    </div>
+    <div class="shock-body">
+      <div class="shock-eyebrow">You're leaving on the table</div>
+      <span class="shock-amount" id="annual-out">$0</span>
+      <div class="shock-sublabel">Every. Single. Year. &nbsp;·&nbsp; Paper tickets alone.</div>
+      <div class="shock-per-day">
+        <span class="per-day-lbl">That's</span>
+        <span class="per-day-val" id="perday-out">$0</span>
+        <span class="per-day-lbl">per working day</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA ── -->
+  <div class="cta-card">
+    <p class="cta-pre">You've seen the number. Here's how to fix it.</p>
+    <a href="https://omnidispatch.com" target="_blank" class="cta-btn">
+      Stop the Bleeding — Get a 10-Minute Workflow Audit
+    </a>
+    <p class="cta-sub">
+      <strong>OmniDispatch</strong> connects operational activity to financial execution.<br />
+      Replace paper tickets, catch every dollar, and bill faster.
+    </p>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="footer">
+    <p>© 2025 OmniDispatch &nbsp;·&nbsp; <a href="https://omnidispatch.com" target="_blank">omnidispatch.com</a></p>
+    <p>Estimates based on user-provided inputs. Actual losses may vary by operation.</p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const get = id => document.getElementById(id);
+
+  const els = {
+    trucks:    get('trucks'),
+    loads:     get('loads'),
+    lostPct:   get('lost-pct'),
+    errorPct:  get('error-pct'),
+    revTicket: get('rev-ticket'),
+    paperCost: get('paper-cost'),
+    adminCost: get('admin-cost'),
+  };
+
+  // Format helpers
+  function fmtLarge(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function fmtChip(n) {
+    if (n >= 100000) return '$' + (n / 1000).toFixed(0) + 'k';
+    if (n >= 10000)  return '$' + (n / 1000).toFixed(1) + 'k';
+    if (n >= 1000)   return '$' + (n / 1000).toFixed(1) + 'k';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  // Set slider track fill (orange left, dark right)
+  function fillSlider(el) {
+    const min = parseFloat(el.min);
+    const max = parseFloat(el.max);
+    const val = parseFloat(el.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    el.style.background = `linear-gradient(to right,#f97316 0%,#f97316 ${pct}%,#163155 ${pct}%,#163155 100%)`;
+  }
+
+  function recalc() {
+    const trucks    = parseInt(els.trucks.value)    || 0;
+    const loads     = parseInt(els.loads.value)     || 0;
+    const lostPct   = parseFloat(els.lostPct.value) / 100;
+    const errorPct  = parseFloat(els.errorPct.value) / 100;
+    const revTicket = parseFloat(els.revTicket.value) || 0;
+    const paperMo   = parseFloat(els.paperCost.value) || 0;
+    const adminCost = parseFloat(els.adminCost.value) || 0;
+
+    // Working days: 22/month, 5/week, 260/year
+    const ticketsPerDay = trucks * loads;
+    const ticketsPerMonth = ticketsPerDay * 22;
+
+    // Monthly lost-ticket revenue (gone — can't be recovered)
+    const lostTicketRevMo = ticketsPerMonth * lostPct * revTicket;
+
+    // Monthly admin cost from inaccurate tickets
+    const errorTicketsMo  = ticketsPerMonth * errorPct;
+    const adminErrorMo    = errorTicketsMo * adminCost;
+
+    // Monthly total bleed
+    const monthlyLoss = lostTicketRevMo + adminErrorMo + paperMo;
+
+    // Weekly (÷ 4.33)
+    const weeklyLoss = monthlyLoss / 4.33;
+
+    // Annual
+    const annualLoss = monthlyLoss * 12;
+
+    // Per working day (260 days)
+    const perDayLoss = annualLoss / 260;
+
+    // ── Update displays ──
+    get('trucks-disp').textContent = els.trucks.value;
+    get('loads-disp').textContent  = els.loads.value;
+    get('lost-disp').textContent   = parseFloat(els.lostPct.value) + '%';
+    get('error-disp').textContent  = parseFloat(els.errorPct.value) + '%';
+
+    get('chip-lost').textContent  = fmtChip(lostTicketRevMo);
+    get('chip-admin').textContent = fmtChip(adminErrorMo);
+    get('chip-paper').textContent = fmtChip(paperMo);
+
+    get('weekly-out').textContent  = fmtLarge(weeklyLoss);
+    get('monthly-out').textContent = fmtLarge(monthlyLoss);
+    get('perday-out').textContent  = fmtLarge(perDayLoss);
+
+    // Annual with flash animation
+    const annEl = get('annual-out');
+    annEl.textContent = fmtLarge(annualLoss);
+    annEl.classList.remove('flash');
+    void annEl.offsetWidth; // force reflow
+    annEl.classList.add('flash');
+  }
+
+  // ── Bind sliders ──
+  ['trucks', 'loads', 'lostPct', 'errorPct'].forEach(key => {
+    const el = els[key];
+    fillSlider(el);
+    el.addEventListener('input', () => { fillSlider(el); recalc(); });
+  });
+
+  // ── Bind number inputs ──
+  ['revTicket', 'paperCost', 'adminCost'].forEach(key => {
+    els[key].addEventListener('input', recalc);
+  });
+
+  // Initial run
+  recalc();
+})();
+</script>
+</body>
+</html>
