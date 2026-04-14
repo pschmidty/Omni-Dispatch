@@ -921,21 +921,28 @@
     const paperMo   = parseFloat(els.paperCost.value) || 0;
     const adminCost = parseFloat(els.adminCost.value) || 0;
 
+    // Consistent time basis: weekly
     const ticketsPerDay = trucks * loads;
     const ticketsPerWeek = ticketsPerDay * 5;
-    const ticketsPerMonth = ticketsPerDay * 22;
 
-    const lostTicketRevMo = ticketsPerMonth * lostPct * revTicket;
+    // Weekly losses
+    const lostTicketRevWeekly = ticketsPerWeek * lostPct * revTicket;
+    const adminErrorWeekly = ticketsPerWeek * errorPct * adminCost;
     const waitLossWeekly = trucks * waitHours * waitRate;
-    const waitLossMo = waitLossWeekly * 4.33;
-    const errorTicketsMo = ticketsPerMonth * errorPct;
-    const adminErrorMo = errorTicketsMo * adminCost;
+    const paperWeekly = (paperMo * 12) / 52;
 
-    const monthlyLoss = lostTicketRevMo + waitLossMo + adminErrorMo + paperMo;
-    const weeklyLoss = monthlyLoss / 4.33;
-    const annualLoss = monthlyLoss * 12;
+    // Totals
+    const weeklyLoss = lostTicketRevWeekly + adminErrorWeekly + waitLossWeekly + paperWeekly;
+    const monthlyLoss = weeklyLoss * 52 / 12;
+    const annualLoss = weeklyLoss * 52;
     const perDayLoss = annualLoss / 260;
 
+    // Monthly category chips
+    const lostTicketRevMo = lostTicketRevWeekly * 52 / 12;
+    const waitLossMo = waitLossWeekly * 52 / 12;
+    const adminErrorMo = adminErrorWeekly * 52 / 12;
+
+    // Update displays
     get('trucks-disp').textContent = els.trucks.value;
     get('loads-disp').textContent = els.loads.value;
     get('lost-disp').textContent = parseFloat(els.lostPct.value) + '%';
